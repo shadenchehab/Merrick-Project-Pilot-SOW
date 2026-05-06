@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merrick SDA project — Service Desk Automation | Computer by DevRev</title>
+    <meta name="description" content="Merrick SDA project: ticket handling, password pilot, and access request automation pilots.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="icon" href="favicon.webp" type="image/webp">
+    <style>
+        :root {
+            --yellow-bright: #FFE000;
+            --yellow-mid:    #FFF5B0;
+            --yellow-pale:   #FFFDE0;
+            --lavender:       #EDE6FF;
+            --indigo:         #3730A3;
+            --indigo-soft:    #5B21B6;
+            --text-dark:   #111111;
+            --text-body:   #333333;
+            --text-muted:  #666666;
+            --white:       #ffffff;
+            --border: rgba(0,0,0,0.08);
+            --shadow: 0 4px 24px rgba(0,0,0,0.07);
+            --teal: #0f766e;
+            --teal-bg: rgba(15, 118, 110, 0.12);
+            --green: #166534;
+            --green-bg: rgba(22, 101, 52, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: var(--white);
+            color: var(--text-dark);
+            line-height: 1.5;
+        }
+
+        .container { max-width: 1120px; margin: 0 auto; padding: 0 22px; }
+
+        nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 100;
+            padding: 12px 0;
+            background: var(--yellow-bright);
+            border-bottom: 1px solid var(--border);
+            transition: transform 0.25s ease, box-shadow 0.2s;
+        }
+        nav.nav-hidden { transform: translateY(-100%); }
+        nav.nav-scrolled {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(12px);
+            box-shadow: var(--shadow);
+        }
+        nav .container { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+        .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
+        .logo-img { height: 26px; width: auto; }
+        .logo-stack { display: flex; flex-direction: column; gap: 0; }
+        .logo-project { font-family: 'Bricolage Grotesque', sans-serif; font-size: 0.9rem; font-weight: 800; letter-spacing: -0.02em; }
+        .logo-wordmark { font-size: 0.7rem; color: var(--text-muted); font-weight: 600; }
+
+        .nav-links { display: flex; flex-wrap: wrap; gap: 8px 14px; justify-content: flex-end; }
+        .nav-links a {
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            text-decoration: none;
+            padding: 6px 10px;
+            border-radius: 8px;
+        }
+        .nav-links a:hover { background: rgba(0,0,0,0.06); }
+
+        details.nav-pilot {
+            position: relative;
+        }
+        details.nav-pilot > summary {
+            list-style: none;
+            cursor: pointer;
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            padding: 6px 10px;
+            border-radius: 8px;
+        }
+        details.nav-pilot > summary::-webkit-details-marker { display: none; }
+        details.nav-pilot > summary::after {
+            content: ' ▾';
+            font-size: 0.65rem;
+            opacity: 0.65;
+        }
+        details.nav-pilot[open] > summary { background: rgba(0,0,0,0.06); }
+        details.nav-pilot .nav-drop-panel {
+            position: absolute;
+            top: calc(100% + 6px);
+            right: 0;
+            min-width: 220px;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 10px 36px rgba(0,0,0,0.12);
+            padding: 8px 0;
+            z-index: 150;
+        }
+        details.nav-pilot .nav-drop-panel a {
+            display: block;
+            padding: 10px 16px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            text-decoration: none;
+            border-radius: 0;
+        }
+        details.nav-pilot .nav-drop-panel a:hover { background: var(--yellow-pale); }
+
+        .roi-section {
+            background: linear-gradient(180deg, #fafafa 0%, var(--yellow-pale) 100%);
+            border-top: 1px solid var(--border);
+        }
+        .roi-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-top: 12px;
+        }
+        @media (max-width: 720px) { .roi-grid { grid-template-columns: 1fr; } }
+        .roi-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px 18px;
+            box-shadow: 0 2px 14px rgba(0,0,0,0.04);
+        }
+        .roi-card h3 {
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: var(--indigo);
+            margin-bottom: 8px;
+        }
+        .roi-card p { font-size: 0.84rem; color: var(--text-muted); line-height: 1.5; margin: 0; }
+
+        .hero {
+            background: linear-gradient(165deg, var(--yellow-bright) 0%, #fff8a8 45%, var(--white) 100%);
+            padding: 96px 0 40px;
+        }
+        .hero .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+        .badge {
+            font-size: 0.65rem;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            padding: 6px 12px;
+            border-radius: 100px;
+            background: rgba(0,0,0,0.07);
+        }
+        h1 {
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-size: clamp(2rem, 5vw, 3.1rem);
+            font-weight: 800;
+            letter-spacing: -0.035em;
+            line-height: 1.05;
+            margin-bottom: 28px;
+            max-width: 14ch;
+        }
+
+        .program-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-top: 8px;
+        }
+        @media (max-width: 1040px) { .program-grid { grid-template-columns: repeat(2, 1fr); } }
+        .program-grid--single { grid-template-columns: repeat(2, 1fr); max-width: 920px; }
+        @media (max-width: 720px) { .program-grid--single { grid-template-columns: 1fr; } }
+        .roi-placeholder { min-height: 120px; margin-top: 8px; }
+
+        @media (max-width: 680px) { .program-grid { grid-template-columns: 1fr; } }
+
+        .program-card {
+            border-radius: 20px;
+            padding: 22px 22px 20px;
+            background: var(--white);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            min-height: 200px;
+        }
+        .program-card--primary { border-top: 4px solid var(--indigo); }
+        .program-card--pilot { border-top: 4px solid var(--teal); background: linear-gradient(180deg, #f0fdfa 0%, #fff 55%); }
+        .program-card--access { border-top: 4px solid #6d28d9; background: linear-gradient(180deg, #f5f3ff 0%, #fff 55%); }
+
+        .program-card__head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .program-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .program-icon--primary { background: var(--lavender); color: var(--indigo); }
+        .program-icon--pilot { background: var(--teal-bg); color: var(--teal); }
+        .program-icon--access { background: rgba(109, 40, 217, 0.12); color: #6d28d9; }
+
+        .program-card h2 {
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text-dark);
+        }
+        .program-card .tagline { font-size: 0.88rem; color: var(--text-muted); line-height: 1.45; }
+
+        .pill {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.58rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            border-radius: 6px;
+        }
+        .pill-free { background: var(--green-bg); color: var(--green); border: 1px solid rgba(22,101,52,0.2); }
+        .pill-pilot { background: var(--teal-bg); color: var(--teal); border: 1px solid rgba(15,118,110,0.25); }
+
+        .chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+        .chip {
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 8px;
+            background: var(--yellow-mid);
+            color: var(--text-body);
+        }
+        .program-card--pilot .chip { background: rgba(15,118,110,0.1); color: #134e4a; }
+        .program-card--access .chip { background: rgba(109, 40, 217, 0.1); color: #5b21b6; }
+
+        .section { padding: 44px 0; }
+        .section-tint { background: var(--yellow-pale); }
+        .section-label {
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--indigo-soft);
+            margin-bottom: 8px;
+        }
+        .section h2 {
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-size: clamp(1.35rem, 3vw, 1.85rem);
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            margin-bottom: 16px;
+        }
+
+        .diagram-wrap {
+            background: var(--white);
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            overflow: auto;
+            max-height: min(82vh, 920px);
+            -webkit-overflow-scrolling: touch;
+        }
+        .diagram-wrap img {
+            display: block;
+            width: 100%;
+            min-width: 680px;
+            height: auto;
+        }
+
+        .pipeline {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 8px;
+        }
+        @media (max-width: 720px) { .pipeline { grid-template-columns: 1fr; } }
+
+        .pipeline--four {
+            grid-template-columns: repeat(4, 1fr);
+        }
+        @media (max-width: 900px) { .pipeline--four { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 520px) { .pipeline--four { grid-template-columns: 1fr; } }
+
+        .pipe-step {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px 14px;
+            text-align: center;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+        }
+        .pipe-step .n {
+            width: 28px; height: 28px;
+            margin: 0 auto 10px;
+            border-radius: 10px;
+            background: var(--indigo);
+            color: #fff;
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-weight: 800;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .pipe-step h3 { font-size: 0.82rem; font-weight: 700; margin-bottom: 4px; }
+        .pipe-step p { font-size: 0.72rem; color: var(--text-muted); line-height: 1.35; }
+
+        .cap-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+            gap: 10px;
+            margin-top: 12px;
+        }
+        .cap {
+            background: var(--lavender);
+            border-radius: 14px;
+            padding: 14px 10px;
+            text-align: center;
+            border: 1px solid rgba(55,48,163,0.1);
+        }
+        .cap-icon {
+            width: 38px;
+            height: 38px;
+            margin: 0 auto 8px;
+            border-radius: 10px;
+            background: rgba(55, 48, 163, 0.1);
+            color: var(--indigo);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cap-icon svg { width: 20px; height: 20px; }
+        .cap strong { display: block; font-size: 0.74rem; font-weight: 700; color: var(--indigo); line-height: 1.25; }
+
+        .systems-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 16px;
+        }
+        .system-tile {
+            flex: 1 1 160px;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px;
+            text-align: center;
+        }
+        .system-tile .abbr {
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--indigo);
+        }
+        .system-tile p { font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; }
+
+        details.sow-expand {
+            margin-top: 20px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: var(--white);
+            overflow: hidden;
+            box-shadow: 0 2px 14px rgba(0,0,0,0.04);
+        }
+        details.sow-expand summary {
+            list-style: none;
+            cursor: pointer;
+            padding: 16px 20px;
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-weight: 800;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: var(--yellow-mid);
+        }
+        details.sow-expand summary::-webkit-details-marker { display: none; }
+        details.sow-expand summary::after {
+            content: '+';
+            font-size: 1.25rem;
+            font-weight: 700;
+            opacity: 0.5;
+        }
+        details.sow-expand[open] summary::after { content: '−'; }
+        details.sow-expand .sow-body {
+            padding: 22px 24px 28px;
+            border-top: 1px solid var(--border);
+            font-size: 0.9rem;
+            color: var(--text-body);
+            max-height: 75vh;
+            overflow-y: auto;
+            line-height: 1.55;
+        }
+        details.sow-expand .sow-body h3 {
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--indigo);
+            margin: 22px 0 10px;
+            letter-spacing: -0.02em;
+        }
+        details.sow-expand .sow-body h3:first-child { margin-top: 0; }
+        details.sow-expand .sow-body .sow-sub {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--indigo-soft);
+            margin: 16px 0 8px;
+        }
+        details.sow-expand .sow-body p { margin: 0 0 10px; }
+        details.sow-expand .sow-body ul { margin: 0 0 12px 1.15rem; }
+        details.sow-expand .sow-body li { margin: 5px 0; }
+        details.sow-expand .sow-body .nfr-mini-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 10px 0 14px;
+        }
+        @media (max-width: 560px) { details.sow-expand .sow-body .nfr-mini-grid { grid-template-columns: 1fr; } }
+        details.sow-expand .sow-body .nfr-mini {
+            background: var(--yellow-pale);
+            border-radius: 10px;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+        }
+        details.sow-expand .sow-body .nfr-mini h4 { margin: 0 0 6px; font-size: 0.85rem; font-family: 'Bricolage Grotesque', sans-serif; color: var(--indigo); }
+        details.sow-expand .sow-body .nfr-mini ul { margin: 0; padding-left: 1rem; font-size: 0.84rem; }
+        details.sow-expand--pilot summary { background: #ccfbf1; color: #115e59; }
+        details.sow-expand--pilot .sow-body h3 { color: #115e59; }
+        details.sow-expand--access summary { background: #ede9fe; color: #5b21b6; }
+        details.sow-expand--access .sow-body h3 { color: #5b21b6; }
+
+        .pilot-hero {
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+            color: rgba(255,255,255,0.92);
+            padding: 40px 0 36px;
+        }
+        .pilot-hero h2 { color: #fff; margin-bottom: 12px; }
+        .pilot-hero .lead { font-size: 0.92rem; opacity: 0.9; max-width: 640px; line-height: 1.55; }
+
+        .access-pilot-hero {
+            background: linear-gradient(135deg, #4c1d95 0%, #6d28d9 100%);
+            color: rgba(255,255,255,0.92);
+            padding: 36px 0 32px;
+        }
+        .access-pilot-hero h2 { color: #fff; margin-bottom: 10px; }
+        .access-pilot-hero .lead { font-size: 0.92rem; opacity: 0.9; max-width: 640px; line-height: 1.55; }
+        .access-pilot-hero .section-label { color: #e9d5ff; }
+
+        .footer-strip {
+            padding: 24px 0;
+            background: var(--text-dark);
+            color: rgba(255,255,255,0.72);
+            font-size: 0.78rem;
+            text-align: center;
+        }
+
+        @media (max-width: 640px) {
+            .hero { padding-top: 82px; }
+        }
+    </style>
+</head>
+<body id="top">
+    <nav id="main-nav">
+        <div class="container">
+            <a href="/" class="logo">
+                <img src="favicon.webp" alt="" class="logo-img" width="26" height="26">
+                <span class="logo-stack">
+                    <span class="logo-project">Merrick SDA project</span>
+                    <span class="logo-wordmark">Computer, by DevRev</span>
+                </span>
+            </a>
+            <div class="nav-links">
+                <a href="#main-project">Main project</a>
+                <details class="nav-pilot">
+                    <summary>Pilot</summary>
+                    <div class="nav-drop-panel">
+                        <a href="pilot.html#pilot-hero">Password automation</a>
+                        <a href="pilot.html#access-pilot-hero">Access request automation</a>
+                    </div>
+                </details>
+                <a href="#roi">ROI</a>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="container">
+            <div class="badge-row">
+                <span class="badge">Merrick</span>
+                <span class="badge">SDA</span>
+            </div>
+            <h1>Service desk automation</h1>
+
+            <div class="program-grid program-grid--single">
+                <article class="program-card program-card--primary">
+                    <div class="program-card__head">
+                        <div class="program-icon program-icon--primary" aria-hidden="true">
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
+                        </div>
+                    </div>
+                    <h2>Service Desk Asset</h2>
+                    <p class="tagline"><strong>Ticket enrichment</strong> on every create, <strong>KB building</strong> from what gets resolved, and <strong>conversational access to Computer</strong> for agents—all in one production footprint.</p>
+                    <div class="chip-wrap">
+                        <span class="chip">Enrich</span>
+                        <span class="chip">Similar cases</span>
+                        <span class="chip">KB signals</span>
+                        <span class="chip">Smart Actions</span>
+                    </div>
+                    <a href="#main-project" style="margin-top:auto;font-size:0.82rem;font-weight:700;color:var(--indigo);text-decoration:none;">Go to flowchart</a>
+                </article>
+
+                <article class="program-card program-card--pilot" style="border-top-color:var(--indigo);background:linear-gradient(180deg,var(--yellow-pale) 0%,#fff 60%);">
+                    <div class="program-card__head">
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                            <span class="pill pill-pilot">Pilots</span>
+                            <span class="pill pill-free">Free</span>
+                        </div>
+                    </div>
+                    <h2>Password &amp; access pilots</h2>
+                    <p class="tagline">Complimentary tracks: password automation and access request automation (limited users). Full diagrams and scope of work on the pilot page.</p>
+                    <a href="pilot.html" style="margin-top:auto;font-size:0.82rem;font-weight:700;color:var(--indigo);text-decoration:none;">Open pilot page →</a>
+                </article>
+            </div>
+        </div>
+    </header>
+
+    <section class="section section-tint" id="main-project">
+        <div class="container">
+            <div class="section-label">Primary program</div>
+            <h2>Service Desk Asset — flow</h2>
+            <div class="diagram-wrap" tabindex="0">
+                <img src="ticket-handling-sda-diagram.svg" alt="Ticket handling and asset flow diagram">
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="layers">
+        <div class="container">
+            <div class="section-label">Architecture</div>
+            <h2>Three layers</h2>
+            <div class="pipeline">
+                <div class="pipe-step">
+                    <div class="n">1</div>
+                    <h3>Trigger</h3>
+                    <p>Ticket created in ServiceDesk Plus</p>
+                </div>
+                <div class="pipe-step">
+                    <div class="n">2</div>
+                    <h3>Decision</h3>
+                    <p>Parse, search tickets &amp; KB, score similarity</p>
+                </div>
+                <div class="pipe-step">
+                    <div class="n">3</div>
+                    <h3>Orchestrate</h3>
+                    <p>Fields, tags, comments, flags—structured for the agent</p>
+                </div>
+            </div>
+
+            <p class="section-label" style="margin-top:28px;">Coverage</p>
+            <div class="cap-grid">
+                <div class="cap">
+                    <div class="cap-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 10h.01M12 10h.01M16 10h.01"/></svg></div>
+                    <strong>Conversational Analysis</strong>
+                </div>
+                <div class="cap">
+                    <div class="cap-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div>
+                    <strong>Semantic match</strong>
+                </div>
+                <div class="cap">
+                    <div class="cap-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.72V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.28A7 7 0 0 0 12 2z"/></svg></div>
+                    <strong>Suggestions</strong>
+                </div>
+                <div class="cap">
+                    <div class="cap-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></div>
+                    <strong>Similar tickets</strong>
+                </div>
+                <div class="cap">
+                    <div class="cap-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><line x1="9" y1="15" x2="15" y2="9"/></svg></div>
+                    <strong>KB gap</strong>
+                </div>
+                <div class="cap">
+                    <div class="cap-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/></svg></div>
+                    <strong>Duplicate hint</strong>
+                </div>
+            </div>
+
+            <div class="systems-row">
+                <div class="system-tile"><div class="abbr">SDP</div><p>ManageEngine ServiceDesk Plus</p></div>
+                <div class="system-tile"><div class="abbr">KB</div><p>Articles &amp; runbooks + ticket history</p></div>
+                <div class="system-tile"><div class="abbr">AI</div><p>Computer — retrieval &amp; analysis</p></div>
+            </div>
+
+            <details class="sow-expand" id="ticket-sow">
+                <summary>Full ticket program</summary>
+                <div class="sow-body">
+                    <h3>1 · Objective</h3>
+                    <p>Design and implement a system-driven capability that:</p>
+                    <ul>
+                        <li>Automates ticket analysis, correlation, and enrichment</li>
+                        <li>Executes embedded queries at ticket creation</li>
+                        <li>Surfaces relevant historical data and documentation</li>
+                        <li>Flags knowledge gaps and duplicates</li>
+                        <li>Guides the support agent through structured system outputs (not prompts)</li>
+                    </ul>
+
+                    <h3>2 · Scope of work</h3>
+                    <p class="sow-sub">2.1 In-scope systems</p>
+                    <p><strong>ITSM platform:</strong> ManageEngine ServiceDesk Plus.</p>
+                    <p><strong>Knowledge sources:</strong> Internal documentation (KB articles, runbooks); historical tickets database.</p>
+                    <p><strong>Processing layer:</strong> Computer (analysis + retrieval engine).</p>
+                    <p class="sow-sub">2.2 Use case coverage</p>
+                    <ul>
+                        <li>Ticket creation trigger</li>
+                        <li>Similar case detection</li>
+                        <li>Knowledge suggestion</li>
+                        <li>KB gap detection</li>
+                        <li>Duplicate detection</li>
+                        <li>Automated ticket enrichment</li>
+                    </ul>
+
+                    <h3>3 · Solution overview</h3>
+                    <p class="sow-sub">3.1 Decision engine (fully automated)</p>
+                    <p><strong>Trigger:</strong> Executed automatically on ticket creation.</p>
+                    <p><strong>Responsibilities — analyze:</strong> title, description, metadata.</p>
+                    <p><strong>Execute embedded queries:</strong> search historical tickets; search knowledge base.</p>
+                    <p><strong>Compute:</strong> similarity scores; documentation coverage status.</p>
+                    <p><strong>Outputs:</strong> ranked similar tickets; relevant KB articles; confidence levels; gap detection flag.</p>
+
+                    <p class="sow-sub">3.2 Orchestration engine (automated execution)</p>
+                    <ul>
+                        <li><strong>Update ticket fields:</strong> similar request IDs; classification / tags.</li>
+                        <li><strong>Add system-generated comment:</strong> suggested resolution (if available); reference links to KB / tickets.</li>
+                        <li><strong>Trigger system flags:</strong> KB Gap = TRUE (no documentation found); Duplicate Candidate = TRUE (high similarity match).</li>
+                    </ul>
+
+                    <p class="sow-sub">3.3 Guided resolution layer (structured output, no prompts)</p>
+                    <ul>
+                        <li><strong>Responsibilities:</strong> present structured outputs to the agent — suggested resolution steps, related tickets, KB references; provide system-driven signals (duplicate indicator, KB gap indicator).</li>
+                        <li><strong>Behavior:</strong> no conversational prompts; no agent questioning.</li>
+                        <li><strong>Mechanism:</strong> embedded queries, predefined thresholds, system-generated outputs.</li>
+                    </ul>
+
+                    <h3>4 · Functional requirements</h3>
+                    <p class="sow-sub">4.1 Ticket analysis</p>
+                    <ul>
+                        <li>Parse incoming ticket content</li>
+                        <li>Extract keywords, error patterns, context signals</li>
+                    </ul>
+                    <p class="sow-sub">4.2 Semantic search &amp; matching</p>
+                    <ul>
+                        <li>Execute automatically on ticket creation</li>
+                        <li>Search historical tickets and KB articles</li>
+                        <li>Return ranked matches and confidence scores</li>
+                    </ul>
+                    <p class="sow-sub">4.3 Suggestion generation</p>
+                    <ul>
+                        <li>Generate resolution suggestions</li>
+                        <li>Attach to ticket as system comment, including steps (if available) and references</li>
+                    </ul>
+                    <p class="sow-sub">4.4 Similar ticket linking</p>
+                    <ul>
+                        <li><strong>High confidence:</strong> auto-populate similar ticket IDs</li>
+                        <li><strong>Medium confidence:</strong> populate as reference (non-binding)</li>
+                    </ul>
+                    <p class="sow-sub">4.5 KB gap detection</p>
+                    <ul>
+                        <li>If no relevant documentation found: set KB Gap = TRUE</li>
+                        <li>Add system note: “No documentation identified”</li>
+                    </ul>
+                    <p class="sow-sub">4.6 Duplicate detection</p>
+                    <ul>
+                        <li>If similarity exceeds threshold: set Duplicate Candidate = TRUE</li>
+                        <li>Attach reference ticket</li>
+                    </ul>
+                    <p class="sow-sub">4.7 Feedback capture (implicit, not prompted)</p>
+                    <ul>
+                        <li>Capture signals from agent behavior (e.g. whether suggested ticket was used, whether KB was referenced)</li>
+                        <li>Use signals for ranking improvement and model tuning</li>
+                    </ul>
+                    <p class="sow-sub">4.8 Ticket updates</p>
+                    <ul>
+                        <li>Automatically update fields, comments, tags</li>
+                        <li>Maintain full audit trail</li>
+                    </ul>
+
+                    <h3>5 · Non-functional requirements</h3>
+                    <div class="nfr-mini-grid">
+                        <div class="nfr-mini"><h4>Performance</h4><ul><li>Execution at ticket creation with minimal latency</li></ul></div>
+                        <div class="nfr-mini"><h4>Accuracy</h4><ul><li>Configurable similarity thresholds</li></ul></div>
+                        <div class="nfr-mini"><h4>Scalability</h4><ul><li>Support large ticket and KB volumes</li></ul></div>
+                        <div class="nfr-mini"><h4>Security</h4><ul><li>Respect access control on tickets and KB</li></ul></div>
+                        <div class="nfr-mini" style="grid-column:1/-1;"><h4>Auditability</h4><ul><li>Log all system-generated outputs</li></ul></div>
+                    </div>
+
+                    <h3>6 · Out of scope</h3>
+                    <ul>
+                        <li>Automated ticket resolution execution</li>
+                        <li>External communication with end users</li>
+                    </ul>
+
+                    <h3>7 · Dependencies</h3>
+                    <ul>
+                        <li>Access to historical ticket data</li>
+                        <li>Knowledge base availability</li>
+                        <li>Indexing / retrieval mechanism</li>
+                        <li>ServiceDesk Plus API integration</li>
+                    </ul>
+
+                    <h3>8 · Deliverables</h3>
+                    <ul>
+                        <li>Ticket enrichment logic (fields, comments, flags)</li>
+                        <li>KB gap detection mechanism</li>
+                        <li>Automated KB update from request resolution</li>
+                    </ul>
+                </div>
+            </details>
+        </div>
+    </section>
+
+    <section class="section roi-section" id="roi">
+        <div class="container">
+            <div class="section-label">Outcomes</div>
+            <h2>ROI</h2>
+            <div class="roi-placeholder" aria-label="ROI content to be added"></div>
+        </div>
+    </section>
+
+    <footer class="footer-strip">
+        <div class="container">Merrick SDA project · Powered by Computer, by DevRev</div>
+    </footer>
+
+    <script>
+    (function() {
+      var nav = document.getElementById('main-nav');
+      var last = 0;
+      window.addEventListener('scroll', function() {
+        var y = window.scrollY || 0;
+        if (y > 36) nav.classList.add('nav-scrolled'); else nav.classList.remove('nav-scrolled');
+        if (y > last && y > 100) nav.classList.add('nav-hidden'); else nav.classList.remove('nav-hidden');
+        last = y;
+      }, { passive: true });
+
+      function openHashDetails() {
+        var id = (location.hash || '').slice(1);
+        if (!id) return;
+        var el = document.getElementById(id);
+        if (el && el.tagName === 'DETAILS') el.open = true;
+      }
+      openHashDetails();
+      window.addEventListener('hashchange', openHashDetails);
+
+      document.querySelectorAll('details.nav-pilot .nav-drop-panel a').forEach(function(link) {
+        link.addEventListener('click', function() {
+          var d = link.closest('details.nav-pilot');
+          if (d) d.open = false;
+        });
+      });
+    })();
+    </script>
+</body>
+</html>
