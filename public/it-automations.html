@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merrick SDA — IT Automations | Computer by DevRev</title>
+    <meta name="description" content="IT Automations: password issues and access request automation for Merrick SDA.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="icon" href="favicon.webp" type="image/webp">
+    <style>
+        :root {
+            --yellow-bright: #FFE000;
+            --yellow-mid:    #FFF5B0;
+            --yellow-pale:   #FFFDE0;
+            --lavender:       #EDE6FF;
+            --indigo:         #3730A3;
+            --indigo-soft:    #5B21B6;
+            --text-dark:   #111111;
+            --text-body:   #333333;
+            --text-muted:  #666666;
+            --white:       #ffffff;
+            --border: rgba(0,0,0,0.08);
+            --shadow: 0 4px 24px rgba(0,0,0,0.07);
+            --teal: #0f766e;
+            --teal-bg: rgba(15, 118, 110, 0.12);
+            --green: #166534;
+            --green-bg: rgba(22, 101, 52, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: var(--white);
+            color: var(--text-dark);
+            line-height: 1.5;
+        }
+
+        .container { max-width: 1120px; margin: 0 auto; padding: 0 22px; }
+
+        nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 100;
+            padding: 12px 0;
+            background: var(--yellow-bright);
+            border-bottom: 1px solid var(--border);
+            transition: transform 0.25s ease, box-shadow 0.2s;
+        }
+        nav.nav-hidden { transform: translateY(-100%); }
+        nav.nav-scrolled {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(12px);
+            box-shadow: var(--shadow);
+        }
+        nav .container { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+        .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
+        .logo-img { height: 26px; width: auto; }
+        .logo-stack { display: flex; flex-direction: column; gap: 0; }
+        .logo-project { font-family: 'Bricolage Grotesque', sans-serif; font-size: 0.9rem; font-weight: 800; letter-spacing: -0.02em; }
+        .logo-wordmark { font-size: 0.7rem; color: var(--text-muted); font-weight: 600; }
+
+        .nav-links { display: flex; flex-wrap: wrap; gap: 8px 14px; justify-content: flex-end; }
+        .nav-links a {
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            text-decoration: none;
+            padding: 6px 10px;
+            border-radius: 8px;
+        }
+        .nav-links a:hover { background: rgba(0,0,0,0.06); }
+
+        details.nav-pilot {
+            position: relative;
+        }
+        details.nav-pilot > summary {
+            list-style: none;
+            cursor: pointer;
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            padding: 6px 10px;
+            border-radius: 8px;
+        }
+        details.nav-pilot > summary::-webkit-details-marker { display: none; }
+        details.nav-pilot > summary::after {
+            content: ' ▾';
+            font-size: 0.65rem;
+            opacity: 0.65;
+        }
+        details.nav-pilot[open] > summary { background: rgba(0,0,0,0.06); }
+        details.nav-pilot .nav-drop-panel {
+            position: absolute;
+            top: calc(100% + 6px);
+            right: 0;
+            min-width: 220px;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 10px 36px rgba(0,0,0,0.12);
+            padding: 8px 0;
+            z-index: 150;
+        }
+        details.nav-pilot .nav-drop-panel a {
+            display: block;
+            padding: 10px 16px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            text-decoration: none;
+            border-radius: 0;
+        }
+        details.nav-pilot .nav-drop-panel a:hover { background: var(--yellow-pale); }
+
+        .roi-section {
+            background: linear-gradient(180deg, #fafafa 0%, var(--yellow-pale) 100%);
+            border-top: 1px solid var(--border);
+        }
+        .roi-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-top: 12px;
+        }
+        @media (max-width: 720px) { .roi-grid { grid-template-columns: 1fr; } }
+        .roi-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px 18px;
+            box-shadow: 0 2px 14px rgba(0,0,0,0.04);
+        }
+        .roi-card h3 {
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: var(--indigo);
+            margin-bottom: 8px;
+        }
+        .roi-card p { font-size: 0.84rem; color: var(--text-muted); line-height: 1.5; margin: 0; }
+
+        .hero {
+            background: linear-gradient(165deg, var(--yellow-bright) 0%, #fff8a8 45%, var(--white) 100%);
+            padding: 96px 0 40px;
+        }
+        .hero .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+        .badge {
+            font-size: 0.65rem;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            padding: 6px 12px;
+            border-radius: 100px;
+            background: rgba(0,0,0,0.07);
+        }
+        h1 {
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-size: clamp(2rem, 5vw, 3.1rem);
+            font-weight: 800;
+            letter-spacing: -0.035em;
+            line-height: 1.05;
+            margin-bottom: 28px;
+            max-width: 14ch;
+        }
+
+        .program-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-top: 8px;
+        }
+        @media (max-width: 1040px) { .program-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 680px) { .program-grid { grid-template-columns: 1fr; } }
+        .program-grid--two {
+            grid-template-columns: repeat(2, 1fr);
+            max-width: 920px;
+        }
+        @media (max-width: 680px) { .program-grid--two { grid-template-columns: 1fr; } }
+
+        .program-card {
+            border-radius: 20px;
+            padding: 22px 22px 20px;
+            background: var(--white);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            min-height: 200px;
+        }
+        .program-card--primary { border-top: 4px solid var(--indigo); }
+        .program-card--pilot { border-top: 4px solid var(--teal); background: linear-gradient(180deg, #f0fdfa 0%, #fff 55%); }
+        .program-card--access { border-top: 4px solid #6d28d9; background: linear-gradient(180deg, #f5f3ff 0%, #fff 55%); }
+
+        .program-card__head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .program-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .program-icon--primary { background: var(--lavender); color: var(--indigo); }
+        .program-icon--pilot { background: var(--teal-bg); color: var(--teal); }
+        .program-icon--access { background: rgba(109, 40, 217, 0.12); color: #6d28d9; }
+
+        .program-card h2 {
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text-dark);
+        }
+        .program-card .tagline { font-size: 0.88rem; color: var(--text-muted); line-height: 1.45; }
+
+        .pill {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.58rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            border-radius: 6px;
+        }
+        .pill-free { background: var(--green-bg); color: var(--green); border: 1px solid rgba(22,101,52,0.2); }
+        .pill-pilot { background: var(--teal-bg); color: var(--teal); border: 1px solid rgba(15,118,110,0.25); }
+
+        .chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+        .chip {
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 8px;
+            background: var(--yellow-mid);
+            color: var(--text-body);
+        }
+        .program-card--pilot .chip { background: rgba(15,118,110,0.1); color: #134e4a; }
+        .program-card--access .chip { background: rgba(109, 40, 217, 0.1); color: #5b21b6; }
+
+        .section { padding: 44px 0; }
+        .section-tint { background: var(--yellow-pale); }
+        .section-label {
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--indigo-soft);
+            margin-bottom: 8px;
+        }
+        .section h2 {
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-size: clamp(1.35rem, 3vw, 1.85rem);
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            margin-bottom: 16px;
+        }
+
+        .diagram-wrap {
+            background: var(--white);
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            overflow: auto;
+            max-height: min(82vh, 920px);
+            -webkit-overflow-scrolling: touch;
+        }
+        .diagram-wrap img {
+            display: block;
+            width: 100%;
+            min-width: 680px;
+            height: auto;
+        }
+
+        .pipeline {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 8px;
+        }
+        @media (max-width: 720px) { .pipeline { grid-template-columns: 1fr; } }
+
+        .pipeline--four {
+            grid-template-columns: repeat(4, 1fr);
+        }
+        @media (max-width: 900px) { .pipeline--four { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 520px) { .pipeline--four { grid-template-columns: 1fr; } }
+
+        .pipe-step {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px 14px;
+            text-align: center;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+        }
+        .pipe-step .n {
+            width: 28px; height: 28px;
+            margin: 0 auto 10px;
+            border-radius: 10px;
+            background: var(--indigo);
+            color: #fff;
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-weight: 800;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .pipe-step h3 { font-size: 0.82rem; font-weight: 700; margin-bottom: 4px; }
+        .pipe-step p { font-size: 0.72rem; color: var(--text-muted); line-height: 1.35; }
+
+        .cap-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+            gap: 10px;
+            margin-top: 12px;
+        }
+        .cap {
+            background: var(--lavender);
+            border-radius: 14px;
+            padding: 14px 10px;
+            text-align: center;
+            border: 1px solid rgba(55,48,163,0.1);
+        }
+        .cap-icon {
+            width: 38px;
+            height: 38px;
+            margin: 0 auto 8px;
+            border-radius: 10px;
+            background: rgba(55, 48, 163, 0.1);
+            color: var(--indigo);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cap-icon svg { width: 20px; height: 20px; }
+        .cap strong { display: block; font-size: 0.74rem; font-weight: 700; color: var(--indigo); line-height: 1.25; }
+
+        .systems-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 16px;
+        }
+        .system-tile {
+            flex: 1 1 160px;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px;
+            text-align: center;
+        }
+        .system-tile .abbr {
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--indigo);
+        }
+        .system-tile p { font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; }
+
+        details.sow-expand {
+            margin-top: 20px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: var(--white);
+            overflow: hidden;
+            box-shadow: 0 2px 14px rgba(0,0,0,0.04);
+        }
+        details.sow-expand summary {
+            list-style: none;
+            cursor: pointer;
+            padding: 16px 20px;
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-weight: 800;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: var(--yellow-mid);
+        }
+        details.sow-expand summary::-webkit-details-marker { display: none; }
+        details.sow-expand summary::after {
+            content: '+';
+            font-size: 1.25rem;
+            font-weight: 700;
+            opacity: 0.5;
+        }
+        details.sow-expand[open] summary::after { content: '−'; }
+        details.sow-expand .sow-body {
+            padding: 22px 24px 28px;
+            border-top: 1px solid var(--border);
+            font-size: 0.9rem;
+            color: var(--text-body);
+            max-height: 75vh;
+            overflow-y: auto;
+            line-height: 1.55;
+        }
+        details.sow-expand .sow-body h3 {
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--indigo);
+            margin: 22px 0 10px;
+            letter-spacing: -0.02em;
+        }
+        details.sow-expand .sow-body h3:first-child { margin-top: 0; }
+        details.sow-expand .sow-body .sow-sub {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--indigo-soft);
+            margin: 16px 0 8px;
+        }
+        details.sow-expand .sow-body p { margin: 0 0 10px; }
+        details.sow-expand .sow-body ul { margin: 0 0 12px 1.15rem; }
+        details.sow-expand .sow-body li { margin: 5px 0; }
+        details.sow-expand .sow-body .nfr-mini-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 10px 0 14px;
+        }
+        @media (max-width: 560px) { details.sow-expand .sow-body .nfr-mini-grid { grid-template-columns: 1fr; } }
+        details.sow-expand .sow-body .nfr-mini {
+            background: var(--yellow-pale);
+            border-radius: 10px;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+        }
+        details.sow-expand .sow-body .nfr-mini h4 { margin: 0 0 6px; font-size: 0.85rem; font-family: 'Bricolage Grotesque', sans-serif; color: var(--indigo); }
+        details.sow-expand .sow-body .nfr-mini ul { margin: 0; padding-left: 1rem; font-size: 0.84rem; }
+        details.sow-expand--pilot summary { background: #ccfbf1; color: #115e59; }
+        details.sow-expand--pilot .sow-body h3 { color: #115e59; }
+        details.sow-expand--access summary { background: #ede9fe; color: #5b21b6; }
+        details.sow-expand--access .sow-body h3 { color: #5b21b6; }
+
+        .pilot-hero {
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+            color: rgba(255,255,255,0.92);
+            padding: 40px 0 36px;
+        }
+        .pilot-hero h2 { color: #fff; margin-bottom: 12px; }
+        .pilot-hero .lead { font-size: 0.92rem; opacity: 0.9; max-width: 640px; line-height: 1.55; }
+
+        .access-pilot-hero {
+            background: linear-gradient(135deg, #4c1d95 0%, #6d28d9 100%);
+            color: rgba(255,255,255,0.92);
+            padding: 36px 0 32px;
+        }
+        .access-pilot-hero h2 { color: #fff; margin-bottom: 10px; }
+        .access-pilot-hero .lead { font-size: 0.92rem; opacity: 0.9; max-width: 640px; line-height: 1.55; }
+        .access-pilot-hero .section-label { color: #e9d5ff; }
+
+        .footer-strip {
+            padding: 24px 0;
+            background: var(--text-dark);
+            color: rgba(255,255,255,0.72);
+            font-size: 0.78rem;
+            text-align: center;
+        }
+
+        @media (max-width: 640px) {
+            .hero { padding-top: 82px; }
+        }
+    </style>
+</head>
+<body id="top">
+    <nav id="main-nav">
+        <div class="container">
+            <a href="index.html" class="logo">
+                <img src="favicon.webp" alt="" class="logo-img" width="26" height="26">
+                <span class="logo-stack">
+                    <span class="logo-project">Merrick SDA project</span>
+                    <span class="logo-wordmark">Computer, by DevRev</span>
+                </span>
+            </a>
+            <div class="nav-links">
+                <a href="index.html#main-project">Main project</a>
+                <details class="nav-pilot">
+                    <summary>On this page</summary>
+                    <div class="nav-drop-panel">
+                        <a href="#password-issues">Password issues</a>
+                        <a href="#access-requests">Access requests</a>
+                    </div>
+                </details>
+                <a href="index.html#roi">ROI</a>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero" style="padding-bottom:36px;">
+        <div class="container">
+            <div class="badge-row">
+                <span class="badge">Merrick</span>
+                <span class="badge">IT Automations</span>
+            </div>
+            <h1 style="max-width:22ch;">IT Automations</h1>
+            <p style="font-size:0.95rem;color:var(--text-muted);max-width:560px;line-height:1.55;margin-top:-12px;">Complimentary pilots: password issues and access request automation—diagrams and full scope of work below.</p>
+
+            <div class="program-grid program-grid--two" style="margin-top:22px;">
+                <article class="program-card program-card--pilot">
+                    <div class="program-card__head">
+                        <div class="program-icon program-icon--pilot" aria-hidden="true">
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        </div>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                            <span class="pill pill-pilot">Pilot</span>
+                            <span class="pill pill-free">Free</span>
+                        </div>
+                    </div>
+                    <h2>Password issues</h2>
+                    <p class="tagline">Policy, reset, guided paths by user type.</p>
+                    <div class="chip-wrap">
+                        <span class="chip">Limited access · 50–100 users</span>
+                    </div>
+                    <a href="#diagram-password" style="margin-top:auto;font-size:0.82rem;font-weight:700;color:var(--teal);text-decoration:none;">Go to flowchart</a>
+                </article>
+                <article class="program-card program-card--access">
+                    <div class="program-card__head">
+                        <div class="program-icon program-icon--access" aria-hidden="true">
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                        </div>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                            <span class="pill pill-pilot">Pilot</span>
+                            <span class="pill pill-free">Free</span>
+                        </div>
+                    </div>
+                    <h2>Access requests</h2>
+                    <p class="tagline">RBAC validation, provisioning, and approval-only exceptions for folder / resource access.</p>
+                    <div class="chip-wrap">
+                        <span class="chip">Limited access · 50–100 users</span>
+                        <span class="chip">Validate</span>
+                        <span class="chip">Provision</span>
+                        <span class="chip">Audit</span>
+                    </div>
+                    <a href="#diagram-access" style="margin-top:auto;font-size:0.82rem;font-weight:700;color:#6d28d9;text-decoration:none;">Go to flowchart</a>
+                </article>
+            </div>
+        </div>
+    </header>
+
+    <section class="pilot-hero" id="password-issues">
+        <div class="container">
+            <div class="section-label" style="color:#c4b5fd;">Complimentary pilot</div>
+            <h2>Complimentary pilots</h2>
+            <p class="lead"><strong>Password</strong> and <strong>access request</strong> tracks are built <strong>free</strong> for the pilot window. When the password pilot ends, that automation <strong>remains in ServiceDesk Plus</strong>—not in Microsoft Teams.</p>
+        </div>
+    </section>
+
+    <section class="section section-tint" id="diagram-password">
+        <div class="container">
+            <div class="section-label">IT Automations</div>
+            <h2>Password journey</h2>
+            <div class="diagram-wrap" tabindex="0">
+                <img src="password-issues-customer-needs.svg" alt="Password issues journey diagram">
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="pilot-layers">
+        <div class="container">
+            <div class="section-label">IT Automations</div>
+            <h2>Password — four steps</h2>
+            <div class="pipeline pipeline--four">
+                <div class="pipe-step">
+                    <div class="n" style="background:var(--teal);">1</div>
+                    <h3>Policy</h3>
+                    <p>AD / Entra ID checks, 24h rules</p>
+                </div>
+                <div class="pipe-step">
+                    <div class="n" style="background:var(--teal);">2</div>
+                    <h3>Reset</h3>
+                    <p>APIs, temp password, unlock</p>
+                </div>
+                <div class="pipe-step">
+                    <div class="n" style="background:var(--teal);">3</div>
+                    <h3>Classify</h3>
+                    <p>Remote / office / VM paths</p>
+                </div>
+                <div class="pipe-step">
+                    <div class="n" style="background:var(--teal);">4</div>
+                    <h3>Guide</h3>
+                    <p>VPN, login, confirmations</p>
+                </div>
+            </div>
+
+            <div class="sow-table-wrap" style="margin-top:20px;overflow-x:auto;">
+                <table style="width:100%;min-width:400px;border-collapse:collapse;font-size:0.82rem;">
+                    <thead>
+                        <tr style="background:var(--teal-bg);">
+                            <th style="padding:10px;border:1px solid rgba(15,118,110,0.2);text-align:left;">User</th>
+                            <th style="padding:10px;border:1px solid rgba(15,118,110,0.2);text-align:left;">Flow</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td style="padding:10px;border:1px solid var(--border);font-weight:600;">Remote</td><td style="padding:10px;border:1px solid var(--border);">VPN → login → delayed change</td></tr>
+                        <tr><td style="padding:10px;border:1px solid var(--border);font-weight:600;">Office</td><td style="padding:10px;border:1px solid var(--border);">Login → forced change</td></tr>
+                        <tr><td style="padding:10px;border:1px solid var(--border);font-weight:600;">VM</td><td style="padding:10px;border:1px solid var(--border);">Temp login → change after 24h</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <details class="sow-expand sow-expand--pilot" id="pilot-sow">
+                <summary>Full password pilot</summary>
+                <div class="sow-body">
+                    <h3>1 · Objective (pilot)</h3>
+                    <p>Design and implement an AI-driven Service Desk Automation (SDA) capability that:</p>
+                    <ul>
+                        <li>Automates policy enforcement, decisioning, and orchestration</li>
+                        <li>Provides context-aware guided workflows for end users</li>
+                        <li>Reduces manual intervention for password reset scenarios</li>
+                        <li>Ensures compliance with Microsoft identity and security policies</li>
+                    </ul>
+
+                    <h3>2 · Scope of work (pilot)</h3>
+                    <p class="sow-sub">2.1 In-scope systems</p>
+                    <p><strong>Identity providers:</strong> Active Directory (on-premises), Azure Active Directory.</p>
+                    <p><strong>Endpoint environment:</strong> Domain-joined Windows devices.</p>
+                    <p><strong>Network dependency:</strong> VPN infrastructure.</p>
+                    <p><strong>ITSM platform:</strong> ManageEngine ServiceDesk Plus.</p>
+                    <p class="sow-sub">2.2 Use case coverage</p>
+                    <ul>
+                        <li>Password reset requests</li>
+                        <li>Account lockout resolution</li>
+                        <li>Password sync issues (guided)</li>
+                        <li>Remote vs office vs VM user handling</li>
+                    </ul>
+
+                    <h3>3 · Solution overview (pilot)</h3>
+                    <p><strong>Decision &amp; policy (automated):</strong> Query identity from AD / Azure AD; enforce minimum password age (24h), account status validation, and reset eligibility.</p>
+                    <p><strong>Outputs:</strong> Eligible / not eligible; user type classification; required flow path.</p>
+                    <p><strong>Orchestration (automated):</strong> Trigger reset via AD / Azure AD APIs; generate temporary password; conditional flags (e.g. force change at next login for office users); unlock account if required; update Service Desk ticket.</p>
+                    <p><strong>Guided resolution (human-in-the-loop):</strong> Deliver dynamic instructions from user context; capture confirmations such as “Login successful?” and “VPN connected?”; branch flows from responses. Channels may include ManageEngine Requests and MS Teams <strong>during the pilot only</strong>—post-pilot, ongoing automation is through ServiceDesk Plus, not Teams.</p>
+                    <p class="sow-sub">Guidance by user type</p>
+                    <table style="width:100%;border-collapse:collapse;font-size:0.88rem;margin:8px 0 12px;">
+                        <thead><tr style="background:var(--teal-bg);"><th style="padding:8px;border:1px solid rgba(15,118,110,0.25);text-align:left;">User type</th><th style="padding:8px;border:1px solid rgba(15,118,110,0.25);text-align:left;">Guidance</th></tr></thead>
+                        <tbody>
+                            <tr><td style="padding:8px;border:1px solid var(--border);">Remote user</td><td style="padding:8px;border:1px solid var(--border);">VPN connection → login → delayed password change</td></tr>
+                            <tr><td style="padding:8px;border:1px solid var(--border);">Office user</td><td style="padding:8px;border:1px solid var(--border);">Immediate login → forced password change</td></tr>
+                            <tr><td style="padding:8px;border:1px solid var(--border);">VM user</td><td style="padding:8px;border:1px solid var(--border);">Login with temporary password → change after 24h</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h3>4 · Functional requirements (pilot)</h3>
+                    <p class="sow-sub">4.1 Identity &amp; policy validation</p>
+                    <ul>
+                        <li>Integrate with AD / Azure AD</li>
+                        <li>Retrieve account status and last password change timestamp</li>
+                        <li>Enforce 24-hour minimum password policy</li>
+                    </ul>
+                    <p class="sow-sub">4.2 Password reset automation</p>
+                    <ul>
+                        <li>Secure execution via service account</li>
+                        <li>Generate temporary password</li>
+                        <li>Apply conditional flags: office users → force change; VM users → no forced change</li>
+                    </ul>
+                    <p class="sow-sub">4.3 User classification logic</p>
+                    <ul>
+                        <li><strong>Remote vs office:</strong> IP, last login, device signals</li>
+                        <li><strong>VM users:</strong> Group membership</li>
+                    </ul>
+                    <p class="sow-sub">4.4 Guided workflow engine</p>
+                    <ul>
+                        <li>Dynamic instruction generation</li>
+                        <li>Branching on VPN availability, login success or failure</li>
+                        <li>Automated request handling through (ManageEngine Requests; MS Teams only within pilot scope)</li>
+                    </ul>
+                    <p class="sow-sub">4.5 Exception handling</p>
+                    <ul>
+                        <li>Password changed &lt; 24h → reject with explanation</li>
+                        <li>VPN failure → escalate</li>
+                        <li>Login failure → guided retry or escalation</li>
+                        <li>System unavailable → fallback to manual handling</li>
+                    </ul>
+                    <p class="sow-sub">4.6 Ticketing integration</p>
+                    <ul>
+                        <li>Auto-update ticket: status, actions taken, timestamps</li>
+                        <li>Maintain audit trail</li>
+                    </ul>
+
+                    <h3>5 · Non-functional requirements (pilot)</h3>
+                    <div class="nfr-mini-grid">
+                        <div class="nfr-mini"><h4>Security</h4><ul><li>Role-based access for reset operations</li><li>Secure credential handling</li></ul></div>
+                        <div class="nfr-mini"><h4>Auditability</h4><ul><li>Full trace of actions and decisions</li></ul></div>
+                        <div class="nfr-mini"><h4>Reliability</h4><ul><li>Retry logic for API failures</li></ul></div>
+                        <div class="nfr-mini"><h4>Scalability</h4><ul><li>Handle concurrent reset requests</li></ul></div>
+                        <div class="nfr-mini" style="grid-column:1/-1;"><h4>Compliance</h4><ul><li>Align with Microsoft password policies</li></ul></div>
+                    </div>
+
+                    <h3>6 · Out of scope (pilot)</h3>
+                    <ul>
+                        <li>Full device control (e.g. forcing user login, restarting machines)</li>
+                        <li>VPN infrastructure management</li>
+                        <li>Endpoint-level automation requiring local admin interaction</li>
+                        <li>Bypassing identity verification mechanisms</li>
+                    </ul>
+
+                    <h3>7 · Dependencies (pilot)</h3>
+                    <ul>
+                        <li>AD / Azure AD API access</li>
+                        <li>Service account with reset permissions</li>
+                        <li>VPN status visibility (optional but recommended)</li>
+                        <li>ITSM integration (ServiceDesk Plus APIs)</li>
+                        <li>User communication channel: ManageEngine Requests or MS Teams (MS Teams only within pilot scope)</li>
+                    </ul>
+
+                    <h3>8 · Deliverables (pilot)</h3>
+                    <p class="sow-sub">Automation workflows</p>
+                    <ul>
+                        <li>Decision engine logic</li>
+                        <li>Reset orchestration flows</li>
+                        <li>Guided instruction templates (per user type)</li>
+                    </ul>
+                    <p class="sow-sub">Integrations</p>
+                    <ul>
+                        <li>AD / Azure AD</li>
+                        <li>ServiceDesk Plus</li>
+                        <li>Audit and logging framework</li>
+                    </ul>
+                    <p class="sow-sub">Documentation</p>
+                    <ul>
+                        <li>Architecture</li>
+                        <li>Runbooks</li>
+                        <li>Failure handling</li>
+                    </ul>
+                </div>
+            </details>
+        </div>
+    </section>
+
+    <section class="access-pilot-hero" id="access-requests">
+        <div class="container">
+            <div class="section-label">Complimentary pilot</div>
+            <h2>Access request automation (SDA)</h2>
+            <p class="lead">Free pilot for folder / resource access: RBAC checks, automated approve or reject, provisioning, and conditional approvals—built into ServiceDesk Plus.</p>
+        </div>
+    </section>
+
+    <section class="section section-tint" id="diagram-access">
+        <div class="container">
+            <div class="section-label">IT Automations</div>
+            <h2>Access request flow</h2>
+            <div class="diagram-wrap" tabindex="0">
+                <img src="access-request-automation.svg" alt="Access request automation flow diagram">
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="access-layers">
+        <div class="container">
+            <div class="section-label">IT Automations</div>
+            <h2>Access — three layers</h2>
+            <div class="pipeline">
+                <div class="pipe-step">
+                    <div class="n" style="background:#6d28d9;">1</div>
+                    <h3>Decision</h3>
+                    <p>Identity, resource, role from AD / Azure AD — policy: PM-only requests</p>
+                </div>
+                <div class="pipe-step">
+                    <div class="n" style="background:#6d28d9;">2</div>
+                    <h3>Orchestrate</h3>
+                    <p>Grant, reject with system message, or route for approval — update ticket</p>
+                </div>
+                <div class="pipe-step">
+                    <div class="n" style="background:#6d28d9;">3</div>
+                    <h3>Guided (minimal)</h3>
+                    <p>Only when approval needed or data invalid—no conversational prompts</p>
+                </div>
+            </div>
+
+            <details class="sow-expand sow-expand--access" id="access-sow">
+                <summary>Full access request pilot</summary>
+                <div class="sow-body">
+                    <h3>1 · Objective</h3>
+                    <p>Design and implement an automated access request workflow that:</p>
+                    <ul>
+                        <li>Enforces role-based access control (RBAC) policies</li>
+                        <li>Automates access provisioning decisions and execution</li>
+                        <li>Eliminates invalid requests early (e.g., non-PM requests)</li>
+                        <li>Minimizes human involvement to approval-only scenarios</li>
+                        <li>Ensures auditability and compliance</li>
+                    </ul>
+
+                    <h3>2 · Scope of work</h3>
+                    <p class="sow-sub">2.1 In-scope systems</p>
+                    <p><strong>ITSM platform:</strong> ManageEngine ServiceDesk Plus.</p>
+                    <p><strong>Identity / source of truth:</strong> Active Directory / Azure Active Directory.</p>
+                    <p><strong>Target system:</strong> File system / folder access control (e.g., shared drives, SharePoint, etc.).</p>
+                    <p class="sow-sub">2.2 Use case coverage</p>
+                    <ul>
+                        <li>Access request submission</li>
+                        <li>Role validation (PM vs non-PM)</li>
+                        <li>Automated approval / rejection</li>
+                        <li>Access provisioning</li>
+                        <li>Exception handling (approval flows, invalid requests)</li>
+                    </ul>
+
+                    <h3>3 · Solution overview</h3>
+                    <p class="sow-sub">3.1 Decision engine (fully automated)</p>
+                    <p><strong>Trigger:</strong> Executed automatically on request submission.</p>
+                    <p><strong>Responsibilities — validate request:</strong> requester identity; requested resource (Folder A).</p>
+                    <p><strong>Query system of record:</strong> user role (from AD / Azure AD or System X).</p>
+                    <p><strong>Evaluate policy:</strong> only PMs can request access.</p>
+                    <p><strong>Outputs:</strong> Approved / Rejected / Requires approval; access eligibility decision; validation flags.</p>
+
+                    <p class="sow-sub">3.2 Orchestration engine (automated execution)</p>
+                    <ul>
+                        <li><strong>If approved:</strong> grant access to Folder A.</li>
+                        <li><strong>If rejected:</strong> send system-generated response: “Please ask your PM to submit the request.”</li>
+                        <li><strong>If approval required:</strong> route to approver.</li>
+                        <li><strong>Update ticket:</strong> status; actions taken; decision outcome.</li>
+                    </ul>
+
+                    <p class="sow-sub">3.3 Guided resolution layer (minimal / conditional)</p>
+                    <ul>
+                        <li><strong>Only active when:</strong> approval is required; data is incomplete or invalid.</li>
+                        <li><strong>Behavior:</strong> no conversational prompts.</li>
+                        <li><strong>System-driven routing:</strong> approval workflow; request correction.</li>
+                    </ul>
+
+                    <h3>4 · Functional requirements</h3>
+                    <p class="sow-sub">4.1 Request validation</p>
+                    <ul>
+                        <li>Validate requester identity and resource (Folder A exists)</li>
+                        <li>Reject invalid requests: missing or incorrect data</li>
+                    </ul>
+                    <p class="sow-sub">4.2 Role verification</p>
+                    <ul>
+                        <li>Query AD / Azure AD / System X</li>
+                        <li>Determine whether requester has PM role</li>
+                    </ul>
+                    <p class="sow-sub">4.3 Policy enforcement</p>
+                    <ul>
+                        <li>If requester is PM: proceed with access logic</li>
+                        <li>If requester is not PM: auto-reject request</li>
+                    </ul>
+                    <p class="sow-sub">4.4 Access provisioning</p>
+                    <ul>
+                        <li>Grant access via AD group membership or direct ACL assignment</li>
+                        <li>Validate access not already granted</li>
+                    </ul>
+                    <p class="sow-sub">4.5 Duplicate / existing access check</p>
+                    <ul>
+                        <li>If user already has access: auto-close request</li>
+                        <li>Add system note: “Access already exists”</li>
+                    </ul>
+                    <p class="sow-sub">4.6 Approval workflow (conditional)</p>
+                    <ul>
+                        <li>Trigger only if resource requires additional approval</li>
+                        <li>Route to folder owner / manager</li>
+                    </ul>
+                    <p class="sow-sub">4.7 Exception handling</p>
+                    <ul>
+                        <li>Role system unavailable: set status = Pending; notify support</li>
+                        <li>Invalid folder: reject request</li>
+                        <li>Provisioning failure: escalate</li>
+                    </ul>
+                    <p class="sow-sub">4.8 Ticket updates</p>
+                    <ul>
+                        <li>Automatically update status (Approved / Rejected / Pending), actions taken, timestamps</li>
+                        <li>Maintain audit trail</li>
+                    </ul>
+
+                    <h3>5 · Non-functional requirements</h3>
+                    <div class="nfr-mini-grid">
+                        <div class="nfr-mini"><h4>Security</h4><ul><li>Enforce RBAC strictly</li><li>Secure service account for provisioning</li></ul></div>
+                        <div class="nfr-mini"><h4>Reliability</h4><ul><li>Retry provisioning on failure</li></ul></div>
+                        <div class="nfr-mini"><h4>Auditability</h4><ul><li>Full logging of access changes</li></ul></div>
+                        <div class="nfr-mini"><h4>Performance</h4><ul><li>Near real-time decisioning</li></ul></div>
+                        <div class="nfr-mini" style="grid-column:1/-1;"><h4>Compliance</h4><ul><li>Align with access governance policies</li></ul></div>
+                    </div>
+
+                    <h3>6 · Out of scope</h3>
+                    <ul>
+                        <li>Manual access provisioning outside system flow</li>
+                        <li>Role definition management (handled externally)</li>
+                        <li>Complex entitlement modeling (beyond Folder A scenario)</li>
+                        <li>Endpoint-level permission troubleshooting</li>
+                    </ul>
+
+                    <h3>7 · Dependencies</h3>
+                    <ul>
+                        <li>AD / Azure AD integration</li>
+                        <li>Role source (System X)</li>
+                        <li>Access control system (file system / SharePoint)</li>
+                        <li>ServiceDesk Plus API</li>
+                        <li>Service account with permission to grant access</li>
+                    </ul>
+
+                    <h3>8 · Deliverables</h3>
+                    <ul>
+                        <li>Automated request validation workflow</li>
+                        <li>Role verification integration</li>
+                        <li>Access provisioning automation</li>
+                        <li>Rejection and approval workflows</li>
+                        <li>Ticket update automation</li>
+                        <li>Audit logging system</li>
+                        <li>Configuration for policies and thresholds</li>
+                    </ul>
+                </div>
+            </details>
+        </div>
+    </section>
+    <footer class="footer-strip">
+        <div class="container">Merrick SDA project · Powered by Computer, by DevRev</div>
+    </footer>
+
+    <script>
+    (function() {
+      var nav = document.getElementById('main-nav');
+      var last = 0;
+      window.addEventListener('scroll', function() {
+        var y = window.scrollY || 0;
+        if (y > 36) nav.classList.add('nav-scrolled'); else nav.classList.remove('nav-scrolled');
+        if (y > last && y > 100) nav.classList.add('nav-hidden'); else nav.classList.remove('nav-hidden');
+        last = y;
+      }, { passive: true });
+
+      function openHashDetails() {
+        var id = (location.hash || '').slice(1);
+        if (!id) return;
+        var el = document.getElementById(id);
+        if (el && el.tagName === 'DETAILS') el.open = true;
+      }
+      openHashDetails();
+      window.addEventListener('hashchange', openHashDetails);
+
+      document.querySelectorAll('details.nav-pilot .nav-drop-panel a').forEach(function(link) {
+        link.addEventListener('click', function() {
+          var d = link.closest('details.nav-pilot');
+          if (d) d.open = false;
+        });
+      });
+    })();
+    </script>
+</body>
+</html>

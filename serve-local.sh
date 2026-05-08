@@ -14,6 +14,6 @@ fi
 
 echo ""
 echo "  http://127.0.0.1:${PORT}/"
-echo "  http://127.0.0.1:${PORT}/pilot.html"
+echo "  http://127.0.0.1:${PORT}/it-automations.html"
 echo ""
 exec python3 -m http.server "$PORT" --bind 0.0.0.0 --directory public
